@@ -1,0 +1,26 @@
+{
+  "name": "pulse-gateway",
+  "version": "1.0.0",
+  "description": "Distributed Rate Limiter, Circuit Breaker & Observability API Gateway with Redis Lua atomics and a real-time traffic dashboard.",
+  "private": true,
+  "workspaces": [
+    "packages/gateway",
+    "packages/dashboard"
+  ],
+  "scripts": {
+    "dev": "concurrently -n gateway,ui -c cyan,magenta \"npm run dev -w packages/gateway\" \"npm run dev -w packages/dashboard\"",
+    "dev:gateway": "npm run dev -w packages/gateway",
+    "dev:dashboard": "npm run dev -w packages/dashboard",
+    "build": "npm run build -w packages/gateway && npm run build -w packages/dashboard",
+    "test": "npm run test -w packages/gateway",
+    "typecheck": "npm run typecheck -w packages/gateway && npm run typecheck -w packages/dashboard",
+    "start": "npm run start -w packages/gateway",
+    "benchmark": "node scripts/benchmark.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

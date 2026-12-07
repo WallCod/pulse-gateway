@@ -1,0 +1,42 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: pulse-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pulse-gateway
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      STORE_MODE: redis
+      REDIS_URL: redis://redis:6379
+      RATE_LIMIT_ALGORITHM: token_bucket
+      RATE_LIMIT_BURST_CAPACITY: 25
+      RATE_LIMIT_REFILL_PER_SEC: 2.5
+      UPSTREAM_TARGET: simulator
+    ports:
+      - "4000:4000"
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: pulse-prometheus
+    depends_on:
+      - gateway
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
