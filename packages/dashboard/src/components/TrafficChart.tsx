@@ -49,15 +49,26 @@ export function TrafficChart({ series }: TrafficChartProps) {
           </p>
         </div>
       ) : (
-        <div className="relative h-44 w-full">
-          <div className="flex h-full items-end gap-1.5 px-1 pt-4">
+        <div className="relative w-full">
+          <div className="flex h-44 items-end gap-1.5 rounded-xl border border-slate-800/60 bg-slate-950/40 px-2 pb-2 pt-4">
             {series.map((bucket) => {
               const total =
                 bucket.allowed + bucket.rateLimited + bucket.circuitOpen + bucket.upstreamError;
-              const pctAllowed = (bucket.allowed / maxVal) * 100;
-              const pctLimited = (bucket.rateLimited / maxVal) * 100;
-              const pctOpen = (bucket.circuitOpen / maxVal) * 100;
-              const pctErr = (bucket.upstreamError / maxVal) * 100;
+              const chartHeightPx = 144;
+              const hAllowed =
+                bucket.allowed > 0 ? Math.max(4, Math.round((bucket.allowed / maxVal) * chartHeightPx)) : 0;
+              const hLimited =
+                bucket.rateLimited > 0
+                  ? Math.max(4, Math.round((bucket.rateLimited / maxVal) * chartHeightPx))
+                  : 0;
+              const hErr =
+                bucket.upstreamError > 0
+                  ? Math.max(4, Math.round((bucket.upstreamError / maxVal) * chartHeightPx))
+                  : 0;
+              const hOpen =
+                bucket.circuitOpen > 0
+                  ? Math.max(4, Math.round((bucket.circuitOpen / maxVal) * chartHeightPx))
+                  : 0;
 
               return (
                 <div
@@ -65,31 +76,32 @@ export function TrafficChart({ series }: TrafficChartProps) {
                   className="group relative flex h-full flex-1 flex-col justify-end"
                   title={`${new Date(bucket.ts).toLocaleTimeString()} — total: ${total} (200: ${bucket.allowed}, 429: ${bucket.rateLimited}, 503: ${bucket.circuitOpen}, 5xx: ${bucket.upstreamError})`}
                 >
-                  <div className="flex w-full flex-col-reverse overflow-hidden rounded-t-md bg-slate-800/30 transition-all duration-200 group-hover:brightness-125">
-                    {pctAllowed > 0 && (
+                  <div className="flex w-full flex-col-reverse overflow-hidden rounded-t-md bg-slate-800/25 transition-all duration-200 group-hover:brightness-125">
+                    {hAllowed > 0 && (
                       <div
                         className="w-full bg-emerald-400/90 transition-all duration-300"
-                        style={{ height: `${Math.max(3, pctAllowed)}%` }}
+                        style={{ height: `${hAllowed}px` }}
                       />
                     )}
-                    {pctLimited > 0 && (
+                    {hLimited > 0 && (
                       <div
                         className="w-full bg-amber-400/90 transition-all duration-300"
-                        style={{ height: `${Math.max(3, pctLimited)}%` }}
+                        style={{ height: `${hLimited}px` }}
                       />
                     )}
-                    {pctErr > 0 && (
+                    {hErr > 0 && (
                       <div
                         className="w-full bg-fuchsia-400/90 transition-all duration-300"
-                        style={{ height: `${Math.max(3, pctErr)}%` }}
+                        style={{ height: `${hErr}px` }}
                       />
                     )}
-                    {pctOpen > 0 && (
+                    {hOpen > 0 && (
                       <div
                         className="w-full bg-rose-500/90 transition-all duration-300"
-                        style={{ height: `${Math.max(3, pctOpen)}%` }}
+                        style={{ height: `${hOpen}px` }}
                       />
                     )}
+                    {total === 0 && <div className="h-[2px] w-full bg-slate-800/70" />}
                   </div>
                 </div>
               );
